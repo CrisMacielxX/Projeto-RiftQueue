@@ -3,10 +3,10 @@ import dotenv from "dotenv"
 import cors from "cors"
 import connectDB from "./config/db.js"
 
-import matchRoutes from "./routes/matchRoutes.js"
+//import matchRoutes from "./routes/matchRoutes.js"
 import userRoutes from "./routes/userRoutes.js"
-import requestRoutes from "./routes/requestRoutes.js"
-import reviewRoutes from "./routes/reviewRoutes.js"
+//import requestRoutes from "./routes/requestRoutes.js"
+//import reviewRoutes from "./routes/reviewRoutes.js"
 import authRoutes from "./routes/authRoutes.js"
 
 
@@ -26,9 +26,9 @@ app.get("/health", (req, res) => {
     })
 })
 
-app.use("/match", matchRoutes)
-app.use("/request", requestRoutes)
-app.use("/review", reviewRoutes)
+//app.use("/match", matchRoutes)
+//app.use("/request", requestRoutes)
+//app.use("/review", reviewRoutes)
 app.use("/auth", authRoutes)
 app.use("/user", userRoutes)
 app.use((error, req, res, next) => {

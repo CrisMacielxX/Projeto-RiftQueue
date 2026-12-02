@@ -24,14 +24,15 @@ const UserSchema = new mongoose.Schema(
 
         reputationScore: {
             type: Number,
-            required: true,
             unique: false
         },
 
         summonerProfile: {
-            type: String,
-            required: true,
-            unique: false
+            nick: { type: String },
+            elo: { type: String },
+            primaryRole: { type: String },
+            secondaryRole: { type: String },
+            Champion: [{ type: String }]
         },
 
         role: {
