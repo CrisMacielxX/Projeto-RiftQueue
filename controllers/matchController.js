@@ -98,4 +98,5 @@ export default {
         updateMatch,
         updateMatchStatus,
         deleteMatch,
+        deleteParticipants
     };
