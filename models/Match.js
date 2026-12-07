@@ -56,7 +56,7 @@ const MatchSchema = new mongoose.Schema(
     },
     {
         timestamps: true,
-        collection: "Match"
+        collection: "match"
     }
 )
 

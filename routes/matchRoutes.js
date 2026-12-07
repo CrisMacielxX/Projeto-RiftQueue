@@ -5,5 +5,10 @@ import authMiddleware from "../middlewares/authMiddleware.js";
 const router = express.Router();
 
 router.post("/", authMiddleware, matchController.createMatch)
+router.get("/", authMiddleware, matchController.getAllMatches)
+router.get("/:id", authMiddleware, matchController.getmatchesById)
+router.put("/:id", authMiddleware, matchController.updateMatch)
+router.patch("/:id/status", authMiddleware, matchController.updateMatchStatus)
+router.delete("/:id", authMiddleware, matchController.deleteMatch)
 
 export default router;
