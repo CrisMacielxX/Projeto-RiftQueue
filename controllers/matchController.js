@@ -47,7 +47,8 @@ const updateMatch = async (req, res, next) => {
     try {
         const matchAtualiazada = await matchService.updateMatch(
             req.params.id,
-            req.body
+            req.body,
+            req.user.id
         )
 
         res.status(200).json({
@@ -72,12 +73,12 @@ const updateMatchStatus = async (req, res, next) => {
             data: updateStatus
         })
 
-        } catch (error) {
-            next(error)
-        }
+    } catch (error) {
+        next(error)
     }
+}
 
-    const deleteMatch = async (req, res, next) => {
+const deleteMatch = async (req, res, next) => {
     try {
         const match = await matchService.deleteMatch(req.params.id)
 
@@ -91,12 +92,29 @@ const updateMatchStatus = async (req, res, next) => {
     }
 }
 
+const deleteParticipants = async (req, res, next) => {
+  try {
+    const match = await matchService.deleteParticipants(
+      req.params.id,
+      req.params.userId,
+      req.user?.id || req.user?._id || req.userId
+    )
+
+    res.status(200).json({
+      message: "Usuario deletado com sucesso",
+      data: match
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
 export default {
-        createMatch,
-        getAllMatches,
-        getmatchesById,
-        updateMatch,
-        updateMatchStatus,
-        deleteMatch,
-        deleteParticipants
-    };
+    createMatch,
+    getAllMatches,
+    getmatchesById,
+    updateMatch,
+    updateMatchStatus,
+    deleteMatch,
+    deleteParticipants
+};

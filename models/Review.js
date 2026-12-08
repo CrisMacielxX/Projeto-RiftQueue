@@ -37,7 +37,7 @@ const ReviewSchema = new mongoose.Schema(
     },
     {
         timestamps: true,
-        collection: "Review"
+        collection: "review"
     }
 )
 

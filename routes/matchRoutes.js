@@ -10,6 +10,6 @@ router.get("/:id", authMiddleware, matchController.getmatchesById)
 router.put("/:id", authMiddleware, matchController.updateMatch)
 router.patch("/:id/status", authMiddleware, matchController.updateMatchStatus)
 router.delete("/:id", authMiddleware, matchController.deleteMatch)
-router.delete("/:id/participants/:userId ", authMiddleware, matchController.deleteParticipants)
+router.delete("/:id/participants/:userId", authMiddleware, matchController.deleteParticipants)
 
 export default router;

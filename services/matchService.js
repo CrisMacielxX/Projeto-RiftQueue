@@ -66,7 +66,16 @@ const updateMatch = async (id, data) => {
 
 }
 
-const updateMatchStatus = async (id, status) => {
+const updateMatchStatus = async (id, status, userId) => {
+
+    const match = await Match.findOne({ id })
+
+    if (userId !== match.creatorId) {
+        const error = new Error("Usuario não pode alterar a sala")
+        error.statusCode = 404
+        throw error
+    }
+
     const updateStatus = await Match.findByIdAndUpdate(
         id,
         { status: status },
@@ -94,6 +103,29 @@ const deleteMatch = async (id) => {
     return match
 }
 
+const deleteParticipants = async (id, targetUserId, requesterId) => {
+  const match = await Match.findById(id)
+
+  if (!match) {
+    const error = new Error("Sala não encontrada")
+    error.statusCode = 404
+    throw error
+  }
+
+  if (String(requesterId) !== String(match.creatorId)) {
+    const error = new Error("Usuario não pode mexer na sala")
+    error.statusCode = 403
+    throw error
+  }
+
+  const updatedMatch = await Match.findByIdAndUpdate(
+    id,
+    { $pull: { participants: targetUserId } },
+    { new: true }
+  )
+
+  return updatedMatch
+}
 
 export default {
     createMatch,

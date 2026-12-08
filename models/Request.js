@@ -38,7 +38,7 @@ const RequestSchema = new mongoose.Schema(
     },
     {
         timestamps: true,
-        collection: "Request"
+        collection: "request"
     }
 )
 
