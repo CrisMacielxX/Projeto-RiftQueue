@@ -10,7 +10,42 @@ const createdRequest = async (data) => {
     throw error;
   }
 
-  const roleExist = await Request.findOne({ matchId, requestedRole });
+  const match = await Match.findById(matchId);
+  if (!match) {
+    const error = new Error("Partida não encontrada");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  // RN03: o criador não pede entrada na própria sala
+  if (String(match.creatorId) === String(applicantId)) {
+    const error = new Error("O criador não pode solicitar entrada na própria sala");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (match.status !== "open") {
+    const error = new Error("Essa partida não está aberta para novos jogadores");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const activeRequest = await Request.findOne({
+    matchId,
+    applicantId,
+    status: "pending",
+  });
+  if (activeRequest) {
+    const error = new Error("Você já tem uma solicitação ativa nesta sala");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const roleExist = await Request.findOne({
+    matchId,
+    requestedRole,
+    status: { $in: ["pending", "accepted"] },
+  });
 
   if (roleExist) {
     const error = new Error("Rota já preenchida");
@@ -29,16 +64,12 @@ const createdRequest = async (data) => {
   return request;
 };
 
-const getRequest = async (id) => {
-  const request = await Request.findById(id);
+const getRequest = async (matchId) => {
+  const requests = await Request.find({ matchId })
+    .populate("applicantId", "nome summonerProfile reputationScore")
+    .sort({ createdAt: -1 });
 
-  if (!request) {
-    const error = new Error("Solicitação não encontrada");
-    error.statusCode = 404;
-    throw error;
-  }
-
-  return request;
+  return requests;
 };
 
 const updateRequestStatus = async (id, { status }) => {

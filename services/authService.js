@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken"
 import User from "../models/User.js"
 
 const register = async (data) => {
-    const { nome, email, password, reputationScore, summonerProfile, role } = data
+    const { nome, email, password, reputationScore, summonerProfile } = data
 
     if (!nome || !email || !password) {
         throw new Error("Nome, email e senha são obrigatorios ")
@@ -23,11 +23,13 @@ const register = async (data) => {
         password: hashedPassword,
         reputationScore,
         summonerProfile,
-        role: role || "user",
+        role: "user",
         ativo: true
     })
 
-    return user
+    const safeUser = user.toObject()
+    delete safeUser.password
+    return safeUser
 
 }
 
@@ -50,7 +52,7 @@ const login = async (data) => {
 
     const passwordIsCorrect = await bcrypt.compare(password, user.password)
 
-    if (password === false) {
+    if (!passwordIsCorrect) {
         throw new Error("Senha incorreta")
     }
 

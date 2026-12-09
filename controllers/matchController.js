@@ -17,7 +17,7 @@ const createMatch = async (req, res, next) => {
 
 const getAllMatches = async (req, res, next) => {
     try {
-        const match = await matchService.getAllMatches()
+        const match = await matchService.getAllMatches(req.query)
 
         res.status(201).json({
             message: "Salas encontradas com sucesso",
@@ -65,7 +65,8 @@ const updateMatchStatus = async (req, res, next) => {
     try {
         const updateStatus = await matchService.updateMatchStatus(
             req.params.id,
-            req.body.status
+            req.body.status,
+            req.user.id || req.user._id
         );
 
         res.status(200).json({
@@ -80,7 +81,11 @@ const updateMatchStatus = async (req, res, next) => {
 
 const deleteMatch = async (req, res, next) => {
     try {
-        const match = await matchService.deleteMatch(req.params.id)
+        const match = await matchService.deleteMatch(
+            req.params.id,
+            req.user.id || req.user._id,
+            req.user.role
+        )
 
         res.status(200).json({
             message: "Sala deletada com sucesso",

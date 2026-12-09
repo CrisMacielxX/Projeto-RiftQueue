@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import Review from "../models/Review.js";
+import User from "../models/User.js";
 import Match from "../models/Match.js";
 
 const createReview = async (reviewerId, data) => {
@@ -69,6 +70,14 @@ const createReview = async (reviewerId, data) => {
     comment,
   });
 
+  for (const targetId of reviewedList) {
+    const all = await Review.find({ reviewedId: targetId });
+    const average = Number(
+      (all.reduce((sum, item) => sum + Number(item.rating), 0) / all.length).toFixed(1)
+    );
+    await User.findByIdAndUpdate(targetId, { reputationScore: average });
+  }
+
   return review;
 };
 
@@ -80,7 +89,7 @@ const getUserReviews = async (userId) => {
   }
 
   const reviews = await Review.find({ reviewedId: userId })
-    .populate("reviewerId", "name username")
+    .populate("reviewerId", "nome summonerProfile")
     .populate("matchId", "title gameMode")
     .sort({ createdAt: -1 });
 

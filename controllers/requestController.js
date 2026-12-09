@@ -6,6 +6,7 @@ const createdRequest = async (req, res, next) => {
         const request = await requestService.createdRequest({
             ...req.body,
             matchId,
+            applicantId: req.user.id || req.user._id,
         });
 
         res.status(201).json({

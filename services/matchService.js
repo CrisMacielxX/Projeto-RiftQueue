@@ -1,4 +1,7 @@
 import Match from "../models/Match.js";
+import Request from "../models/Request.js";
+
+const PUBLIC_USER = "nome summonerProfile reputationScore role";
 
 const createMatch = async (userId, data) => {
     const activeMatchExists = await Match.findOne({
@@ -34,11 +37,65 @@ const createMatch = async (userId, data) => {
     return match
 }
 
-const getAllMatches = async () => {
-    return Match.find()
+const getAllMatches = async (filters = {}) => {
+    const query = {}
+    if (filters.gameMode) query.gameMode = filters.gameMode
+    if (filters.minElo) query.minElo = filters.minElo
+    if (filters.status) query.status = filters.status
+    if (filters.role) query.requiredRoles = filters.role
+    if (filters.search) {
+        query.$or = [
+            { title: { $regex: filters.search, $options: "i" } },
+            { description: { $regex: filters.search, $options: "i" } },
+        ]
+    }
+    return Match.find(query)
+        .populate("creatorId", PUBLIC_USER)
+        .populate("participants", PUBLIC_USER)
+        .sort({ createdAt: -1 })
 }
 
 const getmatchesById = async (id) => {
+    const match = await Match.findById(id)
+        .populate("creatorId", PUBLIC_USER)
+        .populate("participants", PUBLIC_USER)
+
+    if (!match) {
+        const error = new Error("Sala não encontrada")
+        error.statusCode = 404
+        throw error
+    }
+
+    return match
+}
+
+const updateMatch = async (id, data, userId) => {
+    const match = await Match.findById(id)
+
+    if (!match) {
+        const error = new Error("Sala não encontrada para atualização")
+        error.statusCode = 404
+        throw error
+    }
+
+    if (String(userId) !== String(match.creatorId)) {
+        const error = new Error("Apenas o criador pode editar a sala")
+        error.statusCode = 403
+        throw error
+    }
+
+    const { creatorId, participants, status, ...safeData } = data
+
+    const updated = await Match.findByIdAndUpdate(id, safeData, {
+        new: true,
+        runValidators: true
+    })
+
+    return updated
+
+}
+
+const updateMatchStatus = async (id, status, userId) => {
     const match = await Match.findById(id)
 
     if (!match) {
@@ -47,32 +104,9 @@ const getmatchesById = async (id) => {
         throw error
     }
 
-    return match
-}
-
-const updateMatch = async (id, data) => {
-    const match = await Match.findByIdAndUpdate(id, data, {
-        new: true,
-        runValidators: true
-    })
-
-    if (!match) {
-        const error = new Error("Sala não encontrada para atualização")
-        error.statusCode = 404
-        throw error
-    }
-
-    return match
-
-}
-
-const updateMatchStatus = async (id, status, userId) => {
-
-    const match = await Match.findOne({ id })
-
-    if (userId !== match.creatorId) {
-        const error = new Error("Usuario não pode alterar a sala")
-        error.statusCode = 404
+    if (String(userId) !== String(match.creatorId)) {
+        const error = new Error("Apenas o criador pode alterar o status da sala")
+        error.statusCode = 403
         throw error
     }
 
@@ -80,19 +114,20 @@ const updateMatchStatus = async (id, status, userId) => {
         id,
         { status: status },
         { new: true, runValidators: true }
-    );
+    )
 
-    if (!updateStatus) {
-        const error = new Error("Sala não encontrada");
-        error.statusCode = 404;
-        throw error;
+    if (status === "canceled") {
+        await Request.updateMany(
+            { matchId: id, status: "pending" },
+            { status: "rejected" }
+        )
     }
 
-    return updateStatus;
-};
+    return updateStatus
+}
 
-const deleteMatch = async (id) => {
-    const match = await Match.findByIdAndDelete(id)
+const deleteMatch = async (id, userId, userRole) => {
+    const match = await Match.findById(id)
 
     if (!match) {
         const error = new Error("Sala não encontrada")
@@ -100,6 +135,13 @@ const deleteMatch = async (id) => {
         throw error
     }
 
+    if (String(userId) !== String(match.creatorId) && userRole !== "admin") {
+        const error = new Error("Apenas o criador ou um admin pode excluir a sala")
+        error.statusCode = 403
+        throw error
+    }
+
+    await Match.findByIdAndDelete(id)
     return match
 }
 
@@ -112,7 +154,9 @@ const deleteParticipants = async (id, targetUserId, requesterId) => {
     throw error
   }
 
-  if (String(requesterId) !== String(match.creatorId)) {
+  const isCreator = String(requesterId) === String(match.creatorId)
+  const isLeaving = String(requesterId) === String(targetUserId)
+  if (!isCreator && !isLeaving) {
     const error = new Error("Usuario não pode mexer na sala")
     error.statusCode = 403
     throw error
@@ -123,6 +167,11 @@ const deleteParticipants = async (id, targetUserId, requesterId) => {
     { $pull: { participants: targetUserId } },
     { new: true }
   )
+
+  if (updatedMatch.status === "full" && updatedMatch.participants.length < updatedMatch.totalSlots) {
+    updatedMatch.status = "open"
+    await updatedMatch.save()
+  }
 
   return updatedMatch
 }
