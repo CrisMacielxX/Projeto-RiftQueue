@@ -17,6 +17,14 @@ const createMatch = async (userId, data) => {
 
     const { title, description, gameMode, minElo, requiredRoles, totalSlots } = data;
 
+    const isAram = gameMode?.toUpperCase() === "ARAM";
+
+    if (!isAram && !minElo) {
+        const error = new Error("O elo mínimo é obrigatório para este modo de jogo");
+        error.statusCode = 400;
+        throw error;
+    }
+
     if (totalSlots < 2) {
         const error = new Error("A sala precisa ter pelo menos 2 vagas");
         error.statusCode = 400;
@@ -28,12 +36,11 @@ const createMatch = async (userId, data) => {
         title,
         description,
         gameMode,
-        minElo,
+        minElo: isAram ? null : minElo,
         requiredRoles,
         totalSlots,
         participants: [userId],
     });
-
     return match;
 };
 
