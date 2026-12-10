@@ -31,13 +31,15 @@ const createMatch = async (userId, data) => {
         throw error;
     }
 
+    const normalizedRoles = isAram ? [] : requiredRoles || [];
+
     const match = await Match.create({
         creatorId: userId,
         title,
         description,
         gameMode,
         minElo: isAram ? null : minElo,
-        requiredRoles,
+        requiredRoles: normalizedRoles,
         totalSlots,
         participants: [userId],
     });
@@ -98,6 +100,7 @@ const updateMatch = async (id, data, userId) => {
 
     if (isAram) {
         safeData.minElo = null;
+        safeData.requiredRoles = [];
     } else if (!safeData.minElo && !match.minElo) {
         const error = new Error("O elo mínimo é obrigatório para este modo de jogo");
         error.statusCode = 400;
