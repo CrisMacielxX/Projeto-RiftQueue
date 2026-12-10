@@ -4,16 +4,18 @@ import Match from "../models/Match.js";
 const createdRequest = async (data) => {
   const { matchId, applicantId, requestedRole, champion, message } = data;
 
-  if (!matchId || !applicantId || !requestedRole) {
-    const error = new Error("Informações são obrigatórios");
-    error.statusCode = 400;
-    throw error;
-  }
-
   const match = await Match.findById(matchId);
   if (!match) {
     const error = new Error("Partida não encontrada");
     error.statusCode = 404;
+    throw error;
+  }
+
+  const isAram = match.gameMode?.toUpperCase() === "ARAM";
+
+  if (!matchId || !applicantId || (!isAram && !requestedRole)) {
+    const error = new Error("Informações são obrigatórias");
+    error.statusCode = 400;
     throw error;
   }
 
@@ -38,12 +40,6 @@ const createdRequest = async (data) => {
     throw error;
   }
 
-  if (!match.requiredRoles.includes(requestedRole)) {
-    const error = new Error("Esta posição não está disponível nesta sala");
-    error.statusCode = 400;
-    throw error;
-  }
-
   const activeRequest = await Request.findOne({
     matchId,
     applicantId,
@@ -55,29 +51,36 @@ const createdRequest = async (data) => {
     throw error;
   }
 
-  const roleExist = await Request.findOne({
-    matchId,
-    requestedRole,
-    status: { $in: ["pending", "accepted"] },
-  });
+  if (!isAram) {
+    if (!match.requiredRoles?.includes(requestedRole)) {
+      const error = new Error("Esta posição não está disponível nesta sala");
+      error.statusCode = 400;
+      throw error;
+    }
 
-  if (roleExist) {
-    const error = new Error("Rota já preenchida");
-    error.statusCode = 400;
-    throw error;
+    const roleExist = await Request.findOne({
+      matchId,
+      requestedRole,
+      status: { $in: ["pending", "accepted"] },
+    });
+
+    if (roleExist) {
+      const error = new Error("Rota já preenchida");
+      error.statusCode = 400;
+      throw error;
+    }
   }
 
   const request = await Request.create({
     matchId,
     applicantId,
-    requestedRole,
+    requestedRole: isAram ? requestedRole || null : requestedRole,
     champion,
     message,
   });
 
   return request;
 };
-
 const getRequest = async (matchId) => {
   const requests = await Request.find({ matchId })
     .populate("applicantId", "nome summonerProfile reputationScore")
