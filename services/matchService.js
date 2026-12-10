@@ -93,14 +93,24 @@ const updateMatch = async (id, data, userId) => {
 
     const { creatorId, participants, status, ...safeData } = data;
 
-    if (safeData.gameMode?.toUpperCase() === "ARAM") {
+    const finalMode = (safeData.gameMode ?? match.gameMode)?.toUpperCase();
+    const isAram = finalMode === "ARAM";
+
+    if (isAram) {
         safeData.minElo = null;
+    } else if (!safeData.minElo && !match.minElo) {
+        const error = new Error("O elo mínimo é obrigatório para este modo de jogo");
+        error.statusCode = 400;
+        throw error;
     }
 
     const updated = await Match.findByIdAndUpdate(id, safeData, {
         new: true,
-        runValidators: true
+        runValidators: false,
     });
+
+    return updated;
+};
 
 const updateMatchStatus = async (id, status, userId) => {
     const match = await Match.findById(id);
