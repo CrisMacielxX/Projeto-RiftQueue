@@ -93,13 +93,14 @@ const updateMatch = async (id, data, userId) => {
 
     const { creatorId, participants, status, ...safeData } = data;
 
+    if (safeData.gameMode?.toUpperCase() === "ARAM") {
+        safeData.minElo = null;
+    }
+
     const updated = await Match.findByIdAndUpdate(id, safeData, {
         new: true,
         runValidators: true
     });
-
-    return updated;
-};
 
 const updateMatchStatus = async (id, status, userId) => {
     const match = await Match.findById(id);
