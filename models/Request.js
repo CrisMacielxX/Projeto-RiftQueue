@@ -1,4 +1,4 @@
-import mongoose from "mongoose"
+import mongoose from "mongoose";
 
 const RequestSchema = new mongoose.Schema(
     {
@@ -16,7 +16,8 @@ const RequestSchema = new mongoose.Schema(
 
         requestedRole: {
             type: String,
-            required: true
+            required: false,
+            default: null
         },
 
         champion: {
@@ -40,6 +41,6 @@ const RequestSchema = new mongoose.Schema(
         timestamps: true,
         collection: "request"
     }
-)
+);
 
-export default mongoose.model("Request", RequestSchema)
+export default mongoose.model("Request", RequestSchema);
