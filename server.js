@@ -13,16 +13,16 @@ import authRoutes from "./routes/authRoutes.js"
 dotenv.config()
 
 const app = express()
-const PORT = 1998
+const PORT = process.env.PORT || 1998
 
 app.use(cors())
 
 app.use(express.json())
 
-app.get("/health", (req, res) => {
+app.get("/", (req, res) => {
     res.status(200).json({
-        status: "ok",
-        message: "Servidor rodando"
+        status: "online",
+        message: "API RiftQueue em execução"
     })
 })
 
