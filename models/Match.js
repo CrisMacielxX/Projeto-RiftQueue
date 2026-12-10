@@ -25,8 +25,11 @@ const MatchSchema = new mongoose.Schema(
         },
 
         minElo: {
-            type: String,
-            required: true
+      type: String,
+      required: function () {
+        return this.gameMode?.toUpperCase() !== "ARAM";
+      },
+      default: null,
         },
 
         requiredRoles: {
