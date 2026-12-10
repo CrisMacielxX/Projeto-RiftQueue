@@ -29,6 +29,21 @@ const createdRequest = async (data) => {
     throw error;
   }
 
+  const isParticipant = match.participants.some(
+    (participantId) => String(participantId) === String(applicantId)
+  );
+  if (isParticipant) {
+    const error = new Error("Você já está participando desta sala");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (!match.requiredRoles.includes(requestedRole)) {
+    const error = new Error("Esta posição não está disponível nesta sala");
+    error.statusCode = 400;
+    throw error;
+  }
+
   const activeRequest = await Request.findOne({
     matchId,
     applicantId,
@@ -94,9 +109,6 @@ const updateRequestStatus = async (id, { status }) => {
     throw error;
   }
 
-  request.status = status;
-  await request.save();
-
   if (status === "accepted") {
     const match = await Match.findById(request.matchId);
 
@@ -126,6 +138,9 @@ const updateRequestStatus = async (id, { status }) => {
 
     await match.save();
   }
+
+  request.status = status;
+  await request.save();
 
   return request;
 };
