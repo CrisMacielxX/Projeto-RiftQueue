@@ -17,7 +17,6 @@ const createdRequest = async (data) => {
     throw error;
   }
 
-  // RN03: o criador não pede entrada na própria sala
   if (String(match.creatorId) === String(applicantId)) {
     const error = new Error("O criador não pode solicitar entrada na própria sala");
     error.statusCode = 400;
